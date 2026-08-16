@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLS Care - สไลด์นำเสนอผู้บริหาร & คู่มืออบรม Admin อำเภอ</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --accent: #f59e0b;
+            --accent-orange: #f97316;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #0ea5e9;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* Top Bar */
+        .top-navbar {
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--accent);
+            z-index: 100;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-logo img {
+            height: 36px;
+            width: 36px;
+            background: #fff;
+            border-radius: 50%;
+            padding: 2px;
+            object-fit: contain;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-nav {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-nav:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: #60a5fa;
+        }
+
+        .slide-counter {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            font-weight: 500;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        /* Slide Container */
+        .slide-viewport {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+        }
+
+        .slide-card {
+            width: 100%;
+            max-width: 1200px;
+            height: 86vh;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .slide-card.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Slide Header & Content */
+        .slide-header {
+            padding: 24px 36px 16px 36px;
+            border-bottom: 2px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .slide-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .tag-exec { background: #dbeafe; color: #1e40af; }
+        .tag-admin { background: #dcfce7; color: #166534; }
+        .tag-tech { background: #fef3c7; color: #92400e; }
+        .tag-action { background: #f3e8ff; color: #6b21a8; }
+
+        .slide-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .slide-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .slide-body {
+            flex: 1;
+            padding: 28px 36px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .slide-footer {
+            padding: 12px 36px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* Grid Layouts inside slides */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        /* Content Components */
+        .feature-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .feature-box:hover {
+            border-color: #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-box.highlight-blue {
+            border-left: 5px solid var(--primary);
+        }
+
+        .feature-box.highlight-green {
+            border-left: 5px solid var(--success);
+        }
+
+        .feature-box.highlight-orange {
+            border-left: 5px solid var(--accent-orange);
+        }
+
+        .feature-box.highlight-red {
+            border-left: 5px solid var(--danger);
+        }
+
+        .feature-icon {
+            font-size: 1.75rem;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .icon-blue { color: #2563eb; }
+        .icon-green { color: #16a34a; }
+        .icon-orange { color: #ea580c; }
+        .icon-red { color: #dc2626; }
+        .icon-purple { color: #9333ea; }
+
+        .feature-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        /* Step Process Flow */
+        .step-container {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .step-item {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        /* Hero Cover Slide */
+        .cover-slide {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .cover-badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        .cover-title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .cover-subtitle {
+            font-size: 1.4rem;
+            color: #cbd5e1;
+            max-width: 750px;
+            margin: 0 auto 30px auto;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .cover-meta {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* Tables */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .custom-table th {
+            background: #f1f5f9;
+            color: #334155;
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .custom-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        .custom-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* Pill status */
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .pill-green { background: #dcfce7; color: #15803d; }
+        .pill-yellow { background: #fef9c3; color: #a16207; }
+        .pill-red { background: #fee2e2; color: #b91c1c; }
+        .pill-blue { background: #e0f2fe; color: #0369a1; }
+
+        /* Agenda Timeline */
+        .agenda-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+            gap: 16px;
+        }
+        .agenda-time {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 110px;
+            font-size: 1.05rem;
+        }
+        .agenda-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 1.05rem;
+        }
+        .agenda-target {
+            margin-left: auto;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        /* Code block / Excel preview */
+        .excel-pill-header {
+            background: #107c41;
+            color: white;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        .excel-table-preview {
+            border: 1px solid #107c41;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+        .excel-table-preview th {
+            background: #e6f2eb;
+            color: #107c41;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+        }
+        .excel-table-preview td {
+            background: #ffffff;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Speaker notes drawer */
+        .notes-drawer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px 24px;
+            border-top: 3px solid var(--accent);
+            font-size: 0.9rem;
+            display: none;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.5);
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 50;
+        }
+        .notes-drawer.open {
+            display: block;
+        }
+        .notes-header {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Presentation Mode Help Modal */
+        .help-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        .help-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                overflow: visible !important;
+                height: auto !important;
+                background: white !important;
+            }
+            .top-navbar, .notes-drawer, .btn-nav {
+                display: none !important;
+            }
+            .slide-viewport {
+                padding: 0 !important;
+                background: none !important;
+            }
+            .slide-card {
+                display: flex !important;
+                height: 100vh !important;
+                page-break-after: always !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-navbar">
+        <div class="brand-logo">
+            <img src="https://img1.pic.in.th/images/logo-49b936e8738a3f0f.png" alt="สกร. กาฬสินธุ์ Logo">
+            <span>KLS Care | สกร.จังหวัดกาฬสินธุ์</span>
+        </div>
+
+        <div class="nav-controls">
+            <button class="btn-nav" onclick="toggleNotes()"><i class="fa-solid fa-note-sticky"></i> บันทึกผู้พูด (N)</button>
+            <button class="btn-nav" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i> เต็มจอ (F)</button>
+            <button class="btn-nav" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> ย้อนกลับ (←)</button>
+            <span class="slide-counter" id="slideIndicator">1 / 12</span>
+            <button class="btn-nav" onclick="nextSlide()">ถัดไป (→) <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </header>
+
+    <!-- Slide Content Area -->
+    <main class="slide-viewport">
+
+        <!-- SLIDE 1: Cover -->
+        <section class="slide-card active cover-slide" data-notes="ยินดีต้อนรับผู้บริหารและ Admin ประจำอำเภอทั้ง 18 อำเภอ วันนี้เราจะมาเรียนรู้และร่วมกันขับเคลื่อนระบบ KLS Care ซึ่งเป็นหัวใจสำคัญในการดูแลผู้เรียนกว่า 18,000 คนของจังหวัดกาฬสินธุ์">
+            <span class="cover-badge"><i class="fa-solid fa-shield-halved"></i> ระบบสารสนเทศการดูแลช่วยเหลือผู้เรียน</span>
+            <h1 class="cover-title">KLS Care System</h1>
+            <p class="cover-subtitle">ยกระดับคุณภาพชีวิตผู้เรียน สกร.จังหวัดกาฬสินธุ์ สู่การดูแลช่วยเหลือแบบ Real-time & Data-Driven</p>
+            
+            <div class="grid-3" style="max-width: 800px; margin: 20px auto; text-align: left;">
+                <div style="background: rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+                    <div style="color: #60a5fa; font-weight: 600;"><i class="fa-solid fa-chart-pie"></i> ข้อมูลภาพรวม</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0; margin-top: 4px;">สรุปผล 18 อำเภอ เรียลไทม์</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+                    <div style="color: #34d399; font-weight: 600;"><i class="fa-solid fa-file-excel"></i> นำเข้าง่าย</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0; margin-top: 4px;">รองรับไฟล์ Excel ของแต่ละอำเภอ</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+                    <div style="color: #fbbf24; font-weight: 600;"><i class="fa-solid fa-hand-holding-heart"></i> ช่วยเหลือตรงจุด</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0; margin-top: 4px;">คัดกรอง & ส่งต่อได้ทันที</div>
+                </div>
+            </div>
+
+            <div class="cover-meta">
+                <span><i class="fa-solid fa-building"></i> สำนักงานส่งเสริมการเรียนรู้ประจำจังหวัดกาฬสินธุ์</span>
+                <span><i class="fa-solid fa-calendar-days"></i> ระยะเวลาการอบรม: 3 - 5 ชั่วโมง</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Agenda (กำหนดการอบรม) -->
+        <section class="slide-card" data-notes="อธิบายกำหนดการภาพรวม ช่วงเช้า 45 นาทีแรกสำหรับผู้บริหารและภาพรวม จากนั้นจะเป็น Workshop ของ Admin อำเภอ">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-exec">Overview</span>
+                    <h2 class="slide-title">กำหนดการอบรมเชิงปฏิบัติการ (Agenda)</h2>
+                    <p class="slide-subtitle">การประชุมชี้แจงผู้บริหาร และการฝึกอบรมเชิงลึกสำหรับผู้ดูแลระบบระดับอำเภอ (3-5 ชั่วโมง)</p>
+                </div>
+                <i class="fa-solid fa-clock text-blue-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="agenda-row">
+                    <div class="agenda-time">09:00 - 09:45</div>
+                    <div>
+                        <div class="agenda-title">Part 1: นโยบายและภาพรวมระบบ KLS Care</div>
+                        <div style="font-size: 0.9rem; color: #64748b;">ทำไมต้องมี KLS Care, ประโยชน์ต่อผู้บริหาร, สาธิต Dashboard ภาพรวมจังหวัด</div>
+                    </div>
+                    <div class="agenda-target" style="background: #dbeafe; color: #1e40af;">ผู้บริหาร + Admin</div>
+                </div>
+
+                <div class="agenda-row">
+                    <div class="agenda-time">09:45 - 10:00</div>
+                    <div>
+                        <div class="agenda-title">Q&A สำหรับผู้บริหาร / พักรับประทานอาหารว่าง</div>
+                        <div style="font-size: 0.9rem; color: #64748b;">แลกเปลี่ยนข้อเสนอแนะเชิงนโยบาย (ผู้บริหารสามารถแยกย้ายได้หลังช่วงนี้)</div>
+                    </div>
+                    <div class="agenda-target">ทุกท่าน</div>
+                </div>
+
+                <div class="agenda-row">
+                    <div class="agenda-time">10:00 - 11:30</div>
+                    <div>
+                        <div class="agenda-title">Part 2: บทบาท Admin อำเภอ & การเตรียมไฟล์ Excel นำเข้า</div>
+                        <div style="font-size: 0.9rem; color: #64748b;">โครงสร้างคอลัมน์ Excel, การ Login สู่ Admin Portal, การ Upload & เช็คข้อผิดพลาด</div>
+                    </div>
+                    <div class="agenda-target" style="background: #dcfce7; color: #166534;">Admin อำเภอ</div>
+                </div>
+
+                <div class="agenda-row">
+                    <div class="agenda-time">11:30 - 12:00</div>
+                    <div>
+                        <div class="agenda-title">Part 3: การประเมิน คัดกรอง และดูรายงานรายพื้นที่</div>
+                        <div style="font-size: 0.9rem; color: #64748b;">การคัดกรอง 3 กลุ่ม (ปกติ/เสี่ยง/มีปัญหา) และการ Export ข้อมูลส่งจังหวัด</div>
+                    </div>
+                    <div class="agenda-target" style="background: #dcfce7; color: #166534;">Admin อำเภอ</div>
+                </div>
+
+                <div class="agenda-row">
+                    <div class="agenda-time">13:00 - 14:30</div>
+                    <div>
+                        <div class="agenda-title">Part 4: Hands-on Workshop & แก้ไขปัญหาจริงรายอำเภอ</div>
+                        <div style="font-size: 0.9rem; color: #64748b;">นำไฟล์ข้อมูลจริงของอำเภอมานำเข้า และฝึกแก้ปัญหาเคสติดขัด</div>
+                    </div>
+                    <div class="agenda-target" style="background: #fef3c7; color: #92400e;">Hands-on Lab</div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>KLS Care Workshop Agenda</span>
+                <span>หน้าที่ 2 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Why KLS Care? (ปัญหาเดิม vs ทางออกใหม่) -->
+        <section class="slide-card" data-notes="เน้นให้เห็นความคุ้มค่าของการเปลี่ยนผ่านจากกระดาษ/Excel กระจัดกระจาย มาเป็นฐานข้อมูลกลาง">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-exec">Strategic Value</span>
+                    <h2 class="slide-title">ทำไมต้อง KLS Care? (Pain Points vs Solution)</h2>
+                    <p class="slide-subtitle">เปลี่ยนกระบวนการรายงานแบบเดิม สู่ระบบสารสนเทศเพื่อการตัดสินใจที่แม่นยำ</p>
+                </div>
+                <i class="fa-solid fa-arrows-split-up-and-left text-orange-500 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2" style="height: 100%;">
+                    <!-- ปัญหาเดิม -->
+                    <div class="feature-box highlight-red">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                            <i class="fa-solid fa-circle-xmark text-red-500 text-2xl"></i>
+                            <h3 class="feature-title" style="color: #b91c1c; margin: 0;">ระบบเดิม (Traditional Method)</h3>
+                        </div>
+                        <ul style="list-style-type: none; display: flex; flex-direction: column; gap: 12px; color: #475569; font-size: 0.95rem;">
+                            <li><i class="fa-solid fa-times text-red-400 mr-2"></i> <strong>ข้อมูลล่าช้า:</strong> เอกสารส่งต่อหลายทอด กว่าจังหวัดจะเห็นข้อมูลต้องรอสิ้นภาคเรียน</li>
+                            <li><i class="fa-solid fa-times text-red-400 mr-2"></i> <strong>ข้อมูลกระจัดกระจาย:</strong> แต่ละอำเภอจัดเก็บ Excel คนละฟอร์แมต รวมข้อมูลยาก</li>
+                            <li><i class="fa-solid fa-times text-red-400 mr-2"></i> <strong>ตกหล่นกลุ่มเสี่ยง:</strong> ผู้เรียนที่มีปัญหาขาดโอกาสได้รับการช่วยเหลือเร่งด่วน</li>
+                            <li><i class="fa-solid fa-times text-red-400 mr-2"></i> <strong>ภาระงานเอกสารซ้ำซ้อน:</strong> ครูและเจ้าหน้าที่ต้องกรอกเอกสารสรุปหลายชุด</li>
+                        </ul>
+                    </div>
+
+                    <!-- ระบบ KLS Care -->
+                    <div class="feature-box highlight-green">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                            <i class="fa-solid fa-circle-check text-green-600 text-2xl"></i>
+                            <h3 class="feature-title" style="color: #15803d; margin: 0;">ระบบ KLS Care (New Era)</h3>
+                        </div>
+                        <ul style="list-style-type: none; display: flex; flex-direction: column; gap: 12px; color: #475569; font-size: 0.95rem;">
+                            <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <strong>Dashboard Real-time:</strong> ผู้บริหารเห็นข้อมูลสถิติทั้ง 18 อำเภอได้ทันทีทุกที่ทุกเวลา</li>
+                            <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <strong>ฐานข้อมูลมาตรฐานเดียว:</strong> รวมข้อมูลผู้เรียน ~18,000 คน ไร้รอยต่อ</li>
+                            <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <strong>แจ้งเตือน & คัดกรองรวดเร็ว:</strong> จำแนกกลุ่มปกติ/เสี่ยง/มีปัญหา ชัดเจน</li>
+                            <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <strong>ออกรายงาน PDF อัตโนมัติ:</strong> คลิกเดียวได้เอกสารสรุปผลระดับจังหวัดและอำเภอ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>คุณค่าของระบบ KLS Care ต่อองค์กร</span>
+                <span>หน้าที่ 3 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Architecture & Ecosystem (โครงสร้างการทำงาน 3 ระดับ) -->
+        <section class="slide-card" data-notes="อธิบายว่าแต่ละระดับมีบทบาทอย่างไร ผู้บริหารดูภาพรวม Admin อำเภอเป็นฟันเฟืองนำเข้าข้อมูล และครูผู้สอนทำหน้าที่ดูแลผู้เรียน">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-exec">System Architecture</span>
+                    <h2 class="slide-title">โครงสร้างการทำงานของระบบ (3-Tier Ecosystem)</h2>
+                    <p class="slide-subtitle">การเชื่อมโยงข้อมูลตั้งแต่ระดับห้องเรียน สู่ระดับอำเภอ และระดับจังหวัด</p>
+                </div>
+                <i class="fa-solid fa-network-wired text-blue-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <!-- Tier 1 -->
+                    <div class="feature-box highlight-blue">
+                        <div class="feature-icon icon-blue"><i class="fa-solid fa-landmark"></i></div>
+                        <span class="pill pill-blue mb-2">ระดับจังหวัด / ผู้บริหาร</span>
+                        <h3 class="feature-title mt-2">Executive Monitoring</h3>
+                        <p class="feature-desc">
+                            - ดู Dashboard สถิติภาพรวม 18 อำเภอ<br>
+                            - ติดตามอัตราความเสี่ยงและการให้ความช่วยเหลือ<br>
+                            - วางนโยบายและจัดสรรงบประมาณสนับสนุน<br>
+                            - Export รายงานสรุปผลระดับจังหวัด (PDF)
+                        </p>
+                    </div>
+
+                    <!-- Tier 2 -->
+                    <div class="feature-box highlight-orange" style="border: 2px solid var(--accent);">
+                        <div class="feature-icon icon-orange"><i class="fa-solid fa-user-shield"></i></div>
+                        <span class="pill pill-yellow mb-2">ระดับอำเภอ (Admin อำเภอ) ⭐</span>
+                        <h3 class="feature-title mt-2">District Management</h3>
+                        <p class="feature-desc">
+                            - <strong>ผู้นำเข้าข้อมูลรายชื่อนักศึกษา (Excel)</strong><br>
+                            - ตรวจสอบความถูกต้องและล้างข้อมูลซ้ำซ้อน<br>
+                            - ตรวจสอบความคืบหน้ารายตำบล/สถานศึกษา<br>
+                            - กำกับดูแลและประสานงานระดับพื้นที่
+                        </p>
+                    </div>
+
+                    <!-- Tier 3 -->
+                    <div class="feature-box highlight-green">
+                        <div class="feature-icon icon-green"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <span class="pill pill-green mb-2">ระดับตำบล / ครูผู้สอน</span>
+                        <h3 class="feature-title mt-2">Field Evaluation & Care</h3>
+                        <p class="feature-desc">
+                            - บันทึกการลงพื้นที่เยี่ยมบ้านและประเมินผู้เรียน<br>
+                            - คัดกรองสถานะ: กลุ่มปกติ, กลุ่มเสี่ยง, กลุ่มมีปัญหา<br>
+                            - ดำเนินการช่วยเหลือและบันทึกการส่งต่อ<br>
+                            - ดูแลรายกรณี (Case-by-case)
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>โครงสร้างการประสานงานระดับจังหวัด - อำเภอ - ตำบล</span>
+                <span>หน้าที่ 4 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: Executive Dashboard Showcase -->
+        <section class="slide-card" data-notes="สาธิตหน้าจอ Dashboard ผู้บริหาร ว่าสามารถฟิลเตอร์ดูแต่ละอำเภอ หรือดูภาพรวมทั้งจังหวัดได้ทันที">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-exec">Live Dashboard</span>
+                    <h2 class="slide-title">หน้าต่างสถิติภาพรวม (Executive Dashboard)</h2>
+                    <p class="slide-subtitle">แสดงสถานะสุขภาพผู้เรียน สกร.จังหวัดกาฬสินธุ์ ครบจบในหน้าเดียว</p>
+                </div>
+                <i class="fa-solid fa-chart-column text-orange-500 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-4 mb-2">
+                    <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 14px; border-radius: 10px; text-align: center;">
+                        <span style="font-size: 0.85rem; color: #1e40af; font-weight: 600;">นักศึกษาทั้งหมดในระบบ</span>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #1d4ed8;">18,245</div>
+                        <span style="font-size: 0.75rem; color: #6b7280;">คน (18 อำเภอ)</span>
+                    </div>
+                    <div style="background: #f0fdf4; border-left: 4px solid #22c55e; padding: 14px; border-radius: 10px; text-align: center;">
+                        <span style="font-size: 0.85rem; color: #166534; font-weight: 600;">กลุ่มปกติ (ปลอดภัย)</span>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #15803d;">15,420</div>
+                        <span style="font-size: 0.75rem; color: #6b7280;">84.5%</span>
+                    </div>
+                    <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px; border-radius: 10px; text-align: center;">
+                        <span style="font-size: 0.85rem; color: #92400e; font-weight: 600;">กลุ่มเสี่ยง (ต้องเฝ้าระวัง)</span>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #b45309;">2,180</div>
+                        <span style="font-size: 0.75rem; color: #6b7280;">11.9%</span>
+                    </div>
+                    <div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 14px; border-radius: 10px; text-align: center;">
+                        <span style="font-size: 0.85rem; color: #991b1b; font-weight: 600;">กลุ่มมีปัญหา (ช่วยเหลือด่วน)</span>
+                        <div style="font-size: 1.8rem; font-weight: 700; color: #b91c1c;">645</div>
+                        <span style="font-size: 0.75rem; color: #6b7280;">3.6%</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="feature-box">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: #0f172a; margin-bottom: 8px;"><i class="fa-solid fa-magnifying-glass-chart text-blue-500"></i> สิ่งที่ผู้บริหารสามารถดูได้:</h4>
+                        <ul style="font-size: 0.9rem; color: #475569; line-height: 1.6; padding-left: 20px;">
+                            <li>สัดส่วนกลุ่มปกติ / กลุ่มเสี่ยง / กลุ่มมีปัญหา ประจำแต่ละอำเภอ</li>
+                            <li>ความคืบหน้าการลงพื้นที่ประเมินของผู้เรียนแต่ละตำบล</li>
+                            <li>อัตราการส่งต่อและการได้รับการสงเคราะห์/ช่วยเหลือ</li>
+                        </ul>
+                    </div>
+                    <div class="feature-box">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: #0f172a; margin-bottom: 8px;"><i class="fa-solid fa-file-arrow-down text-red-500"></i> การนำข้อมูลไปใช้ประโยชน์:</h4>
+                        <ul style="font-size: 0.9rem; color: #475569; line-height: 1.6; padding-left: 20px;">
+                            <li>พิมพ์รายงานสรุปผล PDF เพื่อเสนอหน่วยงานต้นสังกัด</li>
+                            <li>วิเคราะห์พื้นที่ที่มีกลุ่มเสี่ยงสูงเพื่อจัดสรรทรัพยากรตรงจุด</li>
+                            <li>ติดตามผลแบบ Real-time ไม่ต้องรอรายงานท้ายเทอม</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>แดชบอร์ดสรุปผลภาพรวม สกร.จังหวัดกาฬสินธุ์</span>
+                <span>หน้าที่ 5 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: Admin Role & Workflow -->
+        <section class="slide-card" data-notes="จุดเริ่มต้นของช่วงที่ 2 สำหรับ Admin อำเภอ เน้น 4 ขั้นตอนหลักที่ทุกคนต้องทำเป็น">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-admin">Admin Mastery</span>
+                    <h2 class="slide-title">4 ขั้นตอนการทำงานของ Admin อำเภอ</h2>
+                    <p class="slide-subtitle">กระบวนการมาตรฐานตั้งแต่เตรียมข้อมูลจนถึงการออกรายงาน</p>
+                </div>
+                <i class="fa-solid fa-list-check text-green-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="step-container">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">เตรียมไฟล์ Excel</h4>
+                        <p style="font-size: 0.85rem; color: #64748b;">รวบรวมรายชื่อนักศึกษา จัดคอลัมน์ตามเทมเพลตมาตรฐาน</p>
+                        <span class="pill pill-yellow" style="margin-top: auto; font-size: 0.75rem;">สำคัญที่สุด ⭐</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">เข้าสู่ระบบ Admin</h4>
+                        <p style="font-size: 0.85rem; color: #64748b;">ใส่รหัสผ่านผู้ดูแลระบบระดับอำเภอเพื่อเปิดระบบ</p>
+                        <span class="pill pill-blue" style="margin-top: auto; font-size: 0.75rem;">Authentication</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">อัปโหลด & บันทึก</h4>
+                        <p style="font-size: 0.85rem; color: #64748b;">เลือกอำเภอของตนเอง แนบไฟล์ Excel แล้วกดนำเข้า</p>
+                        <span class="pill pill-green" style="margin-top: auto; font-size: 0.75rem;">Auto Validation</span>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">ตรวจสอบ & ติดตาม</h4>
+                        <p style="font-size: 0.85rem; color: #64748b;">ค้นหารายชื่อ ตรวจเช็คข้อมูล และติดตามการประเมิน</p>
+                        <span class="pill pill-blue" style="margin-top: auto; font-size: 0.75rem;">Monitoring</span>
+                    </div>
+                </div>
+
+                <div class="feature-box highlight-blue" style="margin-top: 10px;">
+                    <h4 style="font-weight: 600; color: #1e40af; margin-bottom: 4px;"><i class="fa-solid fa-lightbulb"></i> ข้อตกลงร่วมกันของ Admin ทั้ง 18 อำเภอ:</h4>
+                    <p style="font-size: 0.9rem; color: #475569;">Admin อำเภอรับผิดชอบความถูกต้องของข้อมูลเฉพาะในเขตอำเภอของตนเอง เพื่อให้ข้อมูลระดับจังหวัดถูกต้องแม่นยำ 100%</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>กระบวนการทำงานหลักของ Admin อำเภอ</span>
+                <span>หน้าที่ 6 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: Excel Template Preparation -->
+        <section class="slide-card" data-notes="เน้นย้ำเรื่องหัวคอลัมน์ต้องสะกดตรงเป๊ะ และห้ามมีช่องว่างนำหน้า/ต่อท้าย">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-admin">Data Preparation</span>
+                    <h2 class="slide-title">การเตรียมไฟล์ Excel ให้ถูกต้อง (สำคัญมาก ⭐)</h2>
+                    <p class="slide-subtitle">รูปแบบโครงสร้างข้อมูลและข้อกำหนดสำหรับนำเข้าสู่ระบบ</p>
+                </div>
+                <i class="fa-solid fa-file-excel text-green-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div>
+                    <div class="excel-pill-header">
+                        <span><i class="fa-solid fa-table mr-2"></i> ตัวอย่างไฟล์ Excel: Template_Student_Data.xlsx</span>
+                        <span>Sheet แรกเท่านั้น</span>
+                    </div>
+                    <table class="excel-table-preview">
+                        <thead>
+                            <tr>
+                                <th>รหัสนักศึกษา</th>
+                                <th>ชื่อ-สกุล</th>
+                                <th>ระดับชั้น</th>
+                                <th>ตำบล / ศกร.ตำบล</th>
+                                <th>อำเภอ</th>
+                                <th>เบอร์โทรศัพท์</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>6523000123</td>
+                                <td>นายสมชาย ใจดี</td>
+                                <td>ม.ปลาย</td>
+                                <td>ตำบลบัวขาว</td>
+                                <td>กุฉินารายณ์</td>
+                                <td>0812345678</td>
+                            </tr>
+                            <tr>
+                                <td>6523000124</td>
+                                <td>นางสาวสมหญิง จริงใจ</td>
+                                <td>ม.ต้น</td>
+                                <td>ตำบลเหล่าใหญ่</td>
+                                <td>กุฉินารายณ์</td>
+                                <td>0898765432</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid-2">
+                    <div class="feature-box highlight-green">
+                        <h4 style="color: #166534; font-weight: 600; margin-bottom: 6px;"><i class="fa-solid fa-circle-check"></i> สิ่งที่ถูกต้อง (Do's)</h4>
+                        <ul style="font-size: 0.85rem; color: #475569; padding-left: 18px; line-height: 1.5;">
+                            <li>บันทึกไฟล์เป็นนามสกุล <strong>.xlsx</strong> หรือ <strong>.xls</strong></li>
+                            <li>แถวแรก (Row 1) ต้องเป็น <strong>ชื่อหัวคอลัมน์</strong> เท่านั้น</li>
+                            <li>ชื่ออำเภอต้องตรงกับ 18 อำเภอของจังหวัดกาฬสินธุ์</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature-box highlight-red">
+                        <h4 style="color: #991b1b; font-weight: 600; margin-bottom: 6px;"><i class="fa-solid fa-circle-xmark"></i> สิ่งที่ห้ามทำ (Don'ts)</h4>
+                        <ul style="font-size: 0.85rem; color: #475569; padding-left: 18px; line-height: 1.5;">
+                            <li><strong>ห้าม Merge Cell</strong> (ผสานเซลล์) ในหัวตารางหรือข้อมูล</li>
+                            <li><strong>ห้ามเว้นแถวว่าง</strong> คั่นระหว่างข้อมูลนักศึกษา</li>
+                            <li>อย่าใส่สูตรคำนวณที่ Error เช่น #REF!, #VALUE!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>มาตรฐานการจัดเตรียมข้อมูลนำเข้า (Excel Format)</span>
+                <span>หน้าที่ 7 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: Admin Portal - Login & Upload Walkthrough -->
+        <section class="slide-card" data-notes="สาธิตหน้าจอจริง ให้ทุกคนเปิดมือถือหรือโน้ตบุ๊กทดลอง Login และเลือกอำเภอ">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-admin">Step-by-Step</span>
+                    <h2 class="slide-title">ขั้นตอนการนำเข้าข้อมูล (Upload Walkthrough)</h2>
+                    <p class="slide-subtitle">การล็อกอิน เลือกอำเภอ แนบไฟล์ และประมวลผลข้อมูล</p>
+                </div>
+                <i class="fa-solid fa-cloud-arrow-up text-blue-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="feature-box">
+                        <div class="step-number" style="background:#0f172a;">1</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">เข้าสู่หน้า Admin</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - เปิดลิงก์ระบบ Admin<br>
+                            - กรอก <strong>รหัสผ่าน Admin</strong> ที่ได้รับมอบหมาย<br>
+                            - กดปุ่ม "เข้าสู่ระบบ"
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="step-number" style="background:#0f172a;">2</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">เลือกอำเภอ & แนบไฟล์</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - เลือกชื่อ <strong>อำเภอ</strong> ของท่านจาก Dropdown<br>
+                            - กด <strong>Choose File</strong> เลือกไฟล์ Excel<br>
+                            - ตรวจสอบชื่อไฟล์ให้ถูกต้อง
+                        </p>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="step-number" style="background:#0f172a;">3</div>
+                        <h4 style="font-weight: 700; color: #0f172a; margin-bottom: 6px;">กดนำเข้า & ตรวจสอบผล</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - กดปุ่มสีเขียว <strong>"เริ่มนำเข้าข้อมูล"</strong><br>
+                            - รอแถบ Progress ทำงานจนเสร็จ<br>
+                            - กล่อง SweetAlert2 จะแจ้งยอดจำนวนที่บันทึกสำเร็จ
+                        </p>
+                    </div>
+                </div>
+
+                <div style="background: #f1f5f9; padding: 14px; border-radius: 12px; border: 1px dashed #cbd5e1; display: flex; align-items: center; gap: 14px;">
+                    <i class="fa-solid fa-circle-info text-blue-600 text-2xl"></i>
+                    <span style="font-size: 0.9rem; color: #334155;"><strong>ระบบมีระบบป้องกันข้อมูลชนกัน:</strong> ข้อมูลจะถูกจัดกลุ่มและบันทึกแยกตามอำเภอโดยอัตโนมัติ ทำให้แต่ละอำเภอสามารถอัปเดตข้อมูลของตนเองได้อย่างอิสระ</span>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>วิธีนำเข้าข้อมูลสู่ระบบ KLS Care</span>
+                <span>หน้าที่ 8 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: Managing Students & Evaluation -->
+        <section class="slide-card" data-notes="แนะนำส่วนจัดการรายชื่อ ค้นหา และบันทึกผลการคัดกรอง">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-admin">Management</span>
+                    <h2 class="slide-title">การจัดการรายชื่อ & การประเมินคัดกรอง</h2>
+                    <p class="slide-subtitle">การค้นหานักศึกษา การตรวจสอบสถานะ และการบันทึกการดูแลช่วยเหลือ</p>
+                </div>
+                <i class="fa-solid fa-users-gear text-blue-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="feature-box highlight-blue">
+                        <h4 style="font-weight: 700; color: #1e40af; margin-bottom: 8px;"><i class="fa-solid fa-magnifying-glass mr-2"></i> 1. ค้นหาและตรวจสอบรายชื่อ</h4>
+                        <p style="font-size: 0.9rem; color: #475569; line-height: 1.55;">
+                            - พิมพ์ <strong>ชื่อ-สกุล</strong> หรือ <strong>รหัสนักศึกษา</strong> ในช่องค้นหา<br>
+                            - กรองดูเฉพาะนักศึกษาในเขตอำเภอของตนเอง<br>
+                            - เช็คสถานะว่าได้รับการประเมินแล้วหรือไม่
+                        </p>
+                    </div>
+
+                    <div class="feature-box highlight-green">
+                        <h4 style="font-weight: 700; color: #15803d; margin-bottom: 8px;"><i class="fa-solid fa-heart-pulse mr-2"></i> 2. การจำแนกกลุ่มการดูแล 3 กลุ่ม</h4>
+                        <ul style="font-size: 0.85rem; color: #475569; line-height: 1.6; list-style-type: none;">
+                            <li>🟢 <strong style="color:#15803d;">กลุ่มปกติ:</strong> พฤติกรรมดี การเรียนสม่ำเสมอ ครอบครัวอบอุ่น</li>
+                            <li>🟡 <strong style="color:#a16207;">กลุ่มเสี่ยง:</strong> เริ่มขาดเรียนบ่อย, มีปัญหาเศรษฐกิจ, เสี่ยงหลุดระบบ</li>
+                            <li>🔴 <strong style="color:#b91c1c;">กลุ่มมีปัญหา:</strong> มีปัญหายาเสพติด/พฤติกรรม/ตั้งครรภ์ ต้องส่งต่อด่วน</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="feature-box highlight-orange">
+                    <h4 style="font-weight: 700; color: #9a3412; margin-bottom: 6px;"><i class="fa-solid fa-handshake-angle mr-2"></i> การบันทึกมาตรการช่วยเหลือ (Action Taken)</h4>
+                    <p style="font-size: 0.9rem; color: #475569;">เมื่อพบกลุ่มเสี่ยงหรือกลุ่มมีปัญหา ระบบจะให้ระบุมาตรการช่วยเหลือ เช่น เยี่ยมบ้าน, มอบทุนการศึกษา, ให้คำปรึกษาจิตวิทยา, หรือส่งต่อหน่วยงาน พมจ./สาธารณสุข</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>ฟังก์ชันจัดการและประเมินคัดกรองผู้เรียน</span>
+                <span>หน้าที่ 9 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: Troubleshooting FAQs -->
+        <section class="slide-card" data-notes="รวมปัญหาที่เจอบ่อยที่สุดในการใช้งานจริง เพื่อให้ Admin แก้ไขได้เองหน้างาน">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-tech">Troubleshooting</span>
+                    <h2 class="slide-title">ปัญหาที่พบบ่อย & วิธีแก้ไข (FAQs)</h2>
+                    <p class="slide-subtitle">รวมวิธีรับมือสถานการณ์ฉุกเฉินและข้อผิดพลาดที่อาจเกิดขึ้น</p>
+                </div>
+                <i class="fa-solid fa-triangle-exclamation text-yellow-500 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">ปัญหาที่พบ (Issue)</th>
+                            <th style="width: 35%;">สาเหตุ (Root Cause)</th>
+                            <th style="width: 30%;">วิธีแก้ไข (Solution)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>❌ อัปโหลดไฟล์ไม่ผ่าน / ขึ้น Error</strong></td>
+                            <td>ชื่อหัวคอลัมน์ไม่ตรง, มีการ Merge Cell หรือไฟล์มีขนาดเกิน 10MB</td>
+                            <td>ล้างหัวตารางให้เป็นข้อความปกติ และตัดแบ่งไฟล์ตามตำบล</td>
+                        </tr>
+                        <tr>
+                            <td><strong>⚠️ ข้อมูลนักศึกษาไม่ขึ้นใน Dashboard</strong></td>
+                            <td>สะกดชื่ออำเภอผิด หรือยังไม่ได้กดบันทึกสมบูรณ์</td>
+                            <td>เลือกอำเภอจากตัวเลือก Dropdown ของระบบเท่านั้น</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔄 มีรายชื่อนักศึกษาซ้ำซ้อน</strong></td>
+                            <td>นำเข้าไฟล์เดิมซ้ำหลายรอบ</td>
+                            <td>ระบบตรวจจับด้วยรหัสนักศึกษา หากซ้ำจะอัปเดตข้อมูลล่าสุดทับ</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔒 ลืมรหัสผ่านผู้ดูแลระบบ</strong></td>
+                            <td>รหัสผ่านหมดอายุ หรือไม่ได้บันทึกไว้</td>
+                            <td>ติดต่อ Admin ส่วนกลาง สกร.จังหวัดกาฬสินธุ์</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slide-footer">
+                <span>แนวทางแก้ไขปัญหาทางเทคนิคเบื้องต้น</span>
+                <span>หน้าที่ 10 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: Hands-on Lab Activity (Workshop 90 นาที) -->
+        <section class="slide-card" data-notes="ช่วงเวลาปฏิบัติการจริง ให้ทุกอำเภอลองนำเข้าไฟล์ชุดทดสอบ 20 รายชื่อ และฝึกแก้ปัญหา">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-action">Hands-on Lab</span>
+                    <h2 class="slide-title">กิจกรรมฝึกปฏิบัติจริงรายอำเภอ (Workshop 90 นาที)</h2>
+                    <p class="slide-subtitle">ภารกิจที่ Admin ทุกอำเภอต้องทำสำเร็จก่อนจบการอบรม</p>
+                </div>
+                <i class="fa-solid fa-laptop-code text-purple-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="feature-box" style="border: 2px dashed #9333ea; background: #faf5ff;">
+                        <span class="pill" style="background:#e9d5ff; color:#6b21a8;">ภารกิจที่ 1</span>
+                        <h4 style="font-weight: 700; color: #581c87; margin: 8px 0 6px 0;">ทดลองนำเข้าชุดข้อมูลตัวอย่าง</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - ดาวน์โหลด Sample Excel (20 รายชื่อ)<br>
+                            - เข้า Login สู่ระบบ Admin อำเภอของตนเอง<br>
+                            - Upload ไฟล์ และตรวจสอบความถูกต้อง
+                        </p>
+                    </div>
+
+                    <div class="feature-box" style="border: 2px dashed #3b82f6; background: #eff6ff;">
+                        <span class="pill" style="background:#bfdbfe; color:#1e40af;">ภารกิจที่ 2</span>
+                        <h4 style="font-weight: 700; color: #1e3a8a; margin: 8px 0 6px 0;">ฝึกคัดกรองผู้เรียน 3 รายชื่อ</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - ค้นหารายชื่อนักศึกษาในตาราง<br>
+                            - ทดลองบันทึกผลการคัดกรอง 1 คนปกติ, 1 คนกลุ่มเสี่ยง, 1 คนมีปัญหา<br>
+                            - บันทึกแนวทางช่วยเหลือ
+                        </p>
+                    </div>
+
+                    <div class="feature-box" style="border: 2px dashed #10b981; background: #f0fdf4;">
+                        <span class="pill" style="background:#bbf7d0; color:#166534;">ภารกิจที่ 3</span>
+                        <h4 style="font-weight: 700; color: #14532d; margin: 8px 0 6px 0;">ตรวจสอบ Dashboard สรุปผล</h4>
+                        <p style="font-size: 0.85rem; color: #475569; line-height: 1.5;">
+                            - เปิดหน้า Dashboard ภาพรวม<br>
+                            - ตรวจเช็คว่ายอดสถิติของอำเภออัปเดตเรียบร้อย<br>
+                            - ทดลองกดพิมพ์รายงาน PDF
+                        </p>
+                    </div>
+                </div>
+
+                <div style="background: #fefce8; border-left: 4px solid #eab308; padding: 14px; border-radius: 10px;">
+                    <strong style="color: #854d0e;"><i class="fa-solid fa-user-graduate mr-2"></i> เกณฑ์ผ่านการอบรม:</strong>
+                    <span style="font-size: 0.9rem; color: #713f12;">Admin อำเภอสามารถ Upload ข้อมูลนักศึกษาของตนเองขึ้นระบบ และมียอดแสดงบน Dashboard ถูกต้องครบถ้วน</span>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>ภารกิจฝึกปฏิบัติการประจำการอบรม</span>
+                <span>หน้าที่ 11 / 12</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: Next Steps & Support -->
+        <section class="slide-card" data-notes="สรุปไทม์ไลน์ส่งข้อมูล และช่องทางช่วยเหลือทางไลน์กลุ่ม">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag tag-action">Next Steps</span>
+                    <h2 class="slide-title">แผนการดำเนินงาน & ช่องทางสนับสนุน</h2>
+                    <p class="slide-subtitle">การขับเคลื่อนต่อเนื่อง และทีมงานช่วยเหลือส่วนกลาง สกร.กาฬสินธุ์</p>
+                </div>
+                <i class="fa-solid fa-calendar-check text-green-600 text-3xl"></i>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <!-- Timeline -->
+                    <div class="feature-box highlight-blue">
+                        <h4 style="font-weight: 700; color: #1e40af; margin-bottom: 12px;"><i class="fa-solid fa-timeline mr-2"></i> ไทม์ไลน์การขับเคลื่อนข้อมูล</h4>
+                        <ul style="list-style-type: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: #475569;">
+                            <li><strong>📅 สัปดาห์ที่ 1:</strong> ทุกอำเภอนำเข้ารายชื่อนักศึกษาครบ 100%</li>
+                            <li><strong>📅 สัปดาห์ที่ 2-3:</strong> ครูประจำกลุ่มลงพื้นที่ประเมินคัดกรอง</li>
+                            <li><strong>📅 สิ้นเดือน:</strong> ประชุมสรุปผล Dashboard ระดับจังหวัดรอบที่ 1</li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact & Support -->
+                    <div class="feature-box highlight-green">
+                        <h4 style="font-weight: 700; color: #166534; margin-bottom: 12px;"><i class="fa-solid fa-headset mr-2"></i> ศูนย์ประสานงาน & Helpdesk</h4>
+                        <div style="font-size: 0.9rem; color: #475569; display: flex; flex-direction: column; gap: 8px;">
+                            <div><i class="fa-brands fa-line text-green-600 text-xl mr-2"></i> <strong>LINE Official / OpenChat:</strong> KLS Care Support</div>
+                            <div><i class="fa-solid fa-phone text-blue-600 mr-2"></i> <strong>โทรศัพท์:</strong> กลุ่มส่งเสริมการเรียนรู้ สกร.จังหวัดกาฬสินธุ์</div>
+                            <div><i class="fa-solid fa-envelope text-red-600 mr-2"></i> <strong>Email:</strong> klscare@nfe.go.th</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 10px;">
+                    <h3 style="color: #0f172a; font-weight: 700; font-size: 1.3rem;">"ร่วมมือร่วมใจ ดูแลผู้เรียนกาฬสินธุ์ ไม่ทิ้งใครไว้ข้างหลัง"</h3>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-top: 4px;">ขอขอบคุณผู้บริหารและผู้ดูแลระบบทุกอำเภอ</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>สำนักงานส่งเสริมการเรียนรู้ประจำจังหวัดกาฬสินธุ์</span>
+                <span>หน้าที่ 12 / 12</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Speaker Notes Drawer -->
+    <div class="notes-drawer" id="notesDrawer">
+        <div class="notes-header"><i class="fa-solid fa-bullhorn"></i> บทพูดและข้อแนะนำสำหรับผู้นำเสนอ (Speaker Notes):</div>
+        <div id="notesText" style="line-height: 1.6;">ยินดีต้อนรับผู้บริหารและ Admin ประจำอำเภอ...</div>
+    </div>
+
+    <!-- Help Modal (Hotkeys) -->
+    <div class="help-modal" id="helpModal" onclick="this.style.display='none'">
+        <div class="help-content" onclick="event.stopPropagation()">
+            <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; color: #0f172a;"><i class="fa-solid fa-keyboard mr-2"></i> ปุ่มลัดคีย์บอร์ด (Keyboard Shortcuts)</h3>
+            <ul style="list-style-type: none; font-size: 0.95rem; color: #475569; display: flex; flex-direction: column; gap: 8px;">
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">→</kbd> หรือ <kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">Spacebar</kbd> : สไลด์ถัดไป</li>
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">←</kbd> : สไลด์ก่อนหน้า</li>
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">F</kbd> : เปิด/ปิด เต็มจอ (Fullscreen)</li>
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">N</kbd> : เปิด/ปิด บันทึกผู้พูด (Speaker Notes)</li>
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">P</kbd> หรือ <kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">Ctrl+P</kbd> : สั่งพิมพ์สไลด์ (Print / PDF)</li>
+                <li><kbd style="background:#e2e8f0; padding:2px 8px; border-radius:4px;">?</kbd> : แสดงหน้าต่างช่วยเหลือนี้</li>
+            </ul>
+            <button onclick="document.getElementById('helpModal').style.display='none'" style="margin-top: 18px; width: 100%; background: #0f172a; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer;">เข้าใจแล้ว</button>
+        </div>
+    </div>
+
+    <!-- Presentation Engine Script -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-card');
+        const indicator = document.getElementById('slideIndicator');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesText = document.getElementById('notesText');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.toggle('active', index === currentSlide);
+            });
+            indicator.textContent = `${currentSlide + 1} / ${slides.length}`;
+            
+            // Update speaker notes
+            const activeSlide = slides[currentSlide];
+            const note = activeSlide.getAttribute('data-notes') || 'ไม่มีบันทึกสำหรับสไลด์นี้';
+            notesText.innerHTML = note;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function toggleNotes() {
+            notesDrawer.classList.toggle('open');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullScreen();
+            } else if (e.key === 'n' || e.key === 'N') {
+                toggleNotes();
+            } else if (e.key === '?') {
+                const modal = document.getElementById('helpModal');
+                modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
